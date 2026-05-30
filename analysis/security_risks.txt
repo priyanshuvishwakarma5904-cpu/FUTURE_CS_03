@@ -1,0 +1,99 @@
+=== API SECURITY RISK ANALYSIS ===
+Date: May 2026
+APIs: JSONPlaceholder, ReqRes
+
+───────────────────────────────────────────────────────
+RISK 1 — Unauthenticated Access (JSONPlaceholder)
+───────────────────────────────────────────────────────
+Endpoint:  /users /users/{id} /posts
+Severity:  HIGH
+OWASP:     API2 - Broken Authentication
+Finding:   Full user data accessible with zero
+           authentication. No token required at all.
+
+───────────────────────────────────────────────────────
+RISK 2 — Unauthenticated POST and DELETE
+───────────────────────────────────────────────────────
+Endpoint:  /posts /posts/{id}
+Severity:  HIGH
+OWASP:     API1 - Broken Object Level Authorization
+Finding:   Create and delete operations succeed
+           without any authentication token.
+
+───────────────────────────────────────────────────────
+RISK 3 — Excessive Data Exposure (JSONPlaceholder)
+───────────────────────────────────────────────────────
+Endpoint:  /users
+Severity:  HIGH
+OWASP:     API3 - Excessive Data Exposure
+Finding:   Returns name, username, email, phone,
+           website, full address, company details.
+           Far more than required.
+
+───────────────────────────────────────────────────────
+RISK 4 — CORS Wildcard Misconfiguration (Both APIs)
+───────────────────────────────────────────────────────
+Header:    access-control-allow-origin: *
+Severity:  HIGH
+OWASP:     API7 - Security Misconfiguration
+Finding:   Both APIs allow requests from ANY domain.
+           Malicious websites can make API calls on
+           behalf of logged-in users.
+
+───────────────────────────────────────────────────────
+RISK 5 — XSS Protection Disabled (ReqRes)
+───────────────────────────────────────────────────────
+Header:    x-xss-protection: 0
+Severity:  MEDIUM
+OWASP:     API7 - Security Misconfiguration
+Finding:   XSS protection header is explicitly
+           disabled in ReqRes responses.
+
+───────────────────────────────────────────────────────
+RISK 6 — Sensitive Technology Disclosure (ReqRes)
+───────────────────────────────────────────────────────
+Headers:   x-powered-by: ReqRes.in
+           x-reqres-trial: true
+           x-reqres-trial-days-remaining: 14
+           x-reqres-trial-expires: 2026-06-12
+Severity:  MEDIUM
+OWASP:     API7 - Security Misconfiguration
+Finding:   Response headers reveal server technology,
+           trial status and expiry dates. This gives
+           attackers detailed server information.
+
+───────────────────────────────────────────────────────
+RISK 7 — Weak Token Authentication (ReqRes)
+───────────────────────────────────────────────────────
+Endpoint:  /api/login
+Severity:  MEDIUM
+OWASP:     API2 - Broken Authentication
+Finding:   Login returns plain static token
+           QpwL5tke4Pnpja7X4 with no expiry time.
+           Token never rotates or expires.
+
+───────────────────────────────────────────────────────
+RISK 8 — Information Disclosure in Error Messages
+───────────────────────────────────────────────────────
+Endpoint:  /api/login /api/register
+Severity:  MEDIUM
+OWASP:     API9 - Improper Assets Management
+Finding:   Error response reveals expected field
+           names: {"error":"Missing password"}
+           Helps attackers map API structure.
+
+───────────────────────────────────────────────────────
+RISK 9 — No Input Validation (JSONPlaceholder)
+───────────────────────────────────────────────────────
+Endpoint:  /posts (POST)
+Severity:  LOW
+OWASP:     API6 - Mass Assignment
+Finding:   API accepts any input without validation.
+           No field type checking or length limits.
+
+───────────────────────────────────────────────────────
+TOTAL RISKS:    9
+HIGH:           4
+MEDIUM:         4
+LOW:            1
+───────────────────────────────────────────────────────
